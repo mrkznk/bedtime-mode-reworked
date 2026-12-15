@@ -1,8 +1,8 @@
 <resources>
-    <string name="app_name">Bedtime Mode Reworked</string>
-    <string name="launcher_name">Bedtime RW</string>
-    <string name="tile_label">Bedtime</string>
-    <string name="grey_tile_label">Grey screen</string>
+    <string name="app_name">Spanje</string>
+    <string name="launcher_name">Spanje</string>
+    <string name="tile_label">Spanje</string>
+    <string name="grey_tile_label">Siv zaslon</string>
     <!-- Name of the second Do Not Disturb / Modes rule, used only by the Grey screen tile. -->
-    <string name="grey_rule_name">Grey screen (Bedtime RW)</string>
+    <string name="grey_rule_name">Siv zaslon (Spanje)</string>
 </resources>
