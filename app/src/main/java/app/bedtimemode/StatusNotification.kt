@@ -55,13 +55,15 @@ object StatusNotification {
             ctx, 1, Intent(ctx, ActionReceiver::class.java).setAction(ACTION_TURN_OFF),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+        val startedAt = p.sessionStartedAt.takeIf { it > 0L } ?: System.currentTimeMillis()
         val n = Notification.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_bedtime)
             .setContentTitle("Bedtime is on")
             .setContentText(text)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setShowWhen(false)
+            .setShowWhen(true)
+            .setWhen(startedAt)
             .setCategory(Notification.CATEGORY_STATUS)
             .setContentIntent(open)
             .addAction(Notification.Action.Builder(null, "Turn off", off).build())
