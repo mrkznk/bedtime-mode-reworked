@@ -3,14 +3,12 @@ package app.bedtimemode
 import android.app.Notification
 import android.content.ComponentName
 import android.content.Context
-import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.AudioPlaybackConfiguration
 import android.os.Build
 import android.os.Handler
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
-import android.util.Log
 
 /**
  * Hides notifications during bedtime by snoozing them until the session ends. Android itself
@@ -225,14 +223,14 @@ class BedtimeListenerService : NotificationListenerService() {
         runCatching { activeNotifications.mapTo(HashSet()) { it.key } }.getOrNull()
 
     /**
-     * Android has no public "unsnooze", but re-snoozing a snoozed notification for ~1 s replaces
-     * its timer, so it returns to the shade almost immediately.
+     * Android has no public "unsnooze", but re-snoozing a snoozed notification for 1 ms replaces
+     * its timer, so it returns to the shade immediately.
      */
     private fun resnooze(keys: Collection<String>, what: String) {
         if (keys.isEmpty()) return
         var ok = 0
         for (k in keys) {
-            runCatching { snoozeNotification(k, 1_000) }.onSuccess { ok++ }
+            runCatching { snoozeNotification(k, 1L) }.onSuccess { ok++ }
                 .onFailure { EventLog.log(this, "release failed for $k: ${it.message}") }
         }
         EventLog.log(this, "released $ok/${keys.size} $what")
