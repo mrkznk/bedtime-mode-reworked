@@ -11,7 +11,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
 
-/** The "Bedtime is on" notification that stays in the shade while bedtime is active. */
+/** The "Spanje je vklopljeno" notification that stays in the shade while bedtime is active. */
 object StatusNotification {
     private const val CHANNEL = "bedtime_status"
     const val ID = 1
@@ -22,8 +22,8 @@ object StatusNotification {
 
     private fun ensureChannel(nm: NotificationManager) {
         if (nm.getNotificationChannel(CHANNEL) != null) return
-        val ch = NotificationChannel(CHANNEL, "Bedtime status", NotificationManager.IMPORTANCE_LOW).apply {
-            description = "Shows that bedtime mode is active"
+        val ch = NotificationChannel(CHANNEL, "Stanje spanja", NotificationManager.IMPORTANCE_LOW).apply {
+            description = "Prikazuje, da je način Spanje aktiven"
             setShowBadge(false)
             setSound(null, null)
             enableVibration(false)
@@ -44,8 +44,14 @@ object StatusNotification {
         val held = p.heldKeys.size
         val until = st.endsAt
         val text = buildString {
-            append(if (until == null || until == Long.MAX_VALUE) "Hiding notifications until you turn it off" else "Hiding notifications until ${Format.time(until)}")
-            if (p.showHiddenCount) append(" · $held hidden")
+            append(
+                if (until == null || until == Long.MAX_VALUE) {
+                    "Obvestila so skrita, dokler ne izklopiš"
+                } else {
+                    "Obvestila so skrita do ${Format.time(until)}"
+                }
+            )
+            if (p.showHiddenCount) append(" · $held skritih")
         }
         val open = PendingIntent.getActivity(
             ctx, 0, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
@@ -58,7 +64,7 @@ object StatusNotification {
         val startedAt = p.sessionStartedAt.takeIf { it > 0L } ?: System.currentTimeMillis()
         val n = Notification.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_bedtime)
-            .setContentTitle("Bedtime is on")
+            .setContentTitle("Spanje je vklopljeno")
             .setContentText(text)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -66,7 +72,7 @@ object StatusNotification {
             .setWhen(startedAt)
             .setCategory(Notification.CATEGORY_STATUS)
             .setContentIntent(open)
-            .addAction(Notification.Action.Builder(null, "Turn off", off).build())
+            .addAction(Notification.Action.Builder(null, "Izklopi", off).build())
             .build()
         runCatching { nm.notify(ID, n) }.onFailure { Log.w(TAG, "status notification failed", it) }
     }
