@@ -1,7 +1,7 @@
 <resources>
-    <string name="app_name">Spanje</string>
-    <string name="launcher_name">Spanje</string>
-    <string name="tile_label">Spanje</string>
-    <string name="grey_tile_label">Siv zaslon</string>
-    <string name="grey_rule_name">Siv zaslon (Spanje)</string>
+    <string name="app_name">Bedtime Mode Reworked (debug)</string>
+    <string name="launcher_name">Debug Bedtime RW</string>
+    <string name="tile_label">Bedtime Debug</string>
+    <string name="grey_tile_label">Grey Debug</string>
+    <string name="grey_rule_name">Grey screen (debug)</string>
 </resources>
