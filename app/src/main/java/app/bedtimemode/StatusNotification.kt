@@ -11,7 +11,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
 
-/** The "Spanje je vklopljeno" notification that stays in the shade while bedtime is active. */
+/** The "Ne moti" notification that stays in the shade while bedtime is active. */
 object StatusNotification {
     private const val CHANNEL = "bedtime_status"
     const val ID = 1
@@ -46,9 +46,9 @@ object StatusNotification {
         val text = buildString {
             append(
                 if (until == null || until == Long.MAX_VALUE) {
-                    "Obvestila so skrita, dokler ne izklopiš"
+                    "Obvestila bodo prikazana po izklopu"
                 } else {
-                    "Obvestila so skrita do ${Format.time(until)}"
+                    "Obvestila bodo prikazana po ${Format.time(until)}"
                 }
             )
             if (p.showHiddenCount) append(" · $held skritih")
@@ -64,7 +64,7 @@ object StatusNotification {
         val startedAt = p.sessionStartedAt.takeIf { it > 0L } ?: System.currentTimeMillis()
         val n = Notification.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_bedtime)
-            .setContentTitle("Spanje je vklopljeno")
+            .setContentTitle("Ne moti")
             .setContentText(text)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
