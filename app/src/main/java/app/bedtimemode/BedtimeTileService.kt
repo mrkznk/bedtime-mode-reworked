@@ -28,11 +28,11 @@ class BedtimeTileService : TileService() {
         tile.state = if (st.active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.label = getString(R.string.tile_label)
         tile.subtitle = when {
-            st.active && st.endsAt == Bedtime.FOREVER -> "Vklopljeno"
-            st.active && st.endsAt != null -> "Do ${Format.time(st.endsAt)}"
-            st.waiting -> "Čakam na polnilnik"
-            st.nextStartAt != null -> "Od ${Format.dayTime(st.nextStartAt)}"
-            else -> "Izklopljeno"
+            st.active && st.endsAt == Bedtime.FOREVER -> getString(R.string.tile_state_on)
+            st.active && st.endsAt != null -> getString(R.string.tile_state_until, Format.time(st.endsAt))
+            st.waiting -> getString(R.string.tile_state_waiting)
+            st.nextStartAt != null -> getString(R.string.tile_state_from, Format.dayTime(st.nextStartAt))
+            else -> getString(R.string.tile_state_off)
         }
         tile.updateTile()
     }
