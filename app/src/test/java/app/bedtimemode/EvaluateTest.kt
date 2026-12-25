@@ -112,4 +112,160 @@ class EvaluateTest {
     @Test fun expiredOverrideIsCleared() {
         assertEquals(OverrideMode.NONE to 0L, afterChange(night, at(3, 12), OverrideMode.OFF, ms(at(3, 8))))
     }
+
+    // --- Only while charging ---
+
+    @Test fun scheduledNightWaitsForTheCharger() {
+        val st = Bedtime.needCharger(eval(night, at(2, 23))) { false }
+        assertFalse(st.active)
+        assertTrue(st.waiting)
+        assertNull(st.endsAt)
+        // Still wakes up when the night is over.
+        assertEquals(ms(at(3, 8)), st.nextChangeAt)
+    }
+
+    @Test fun scheduledNightRunsOnTheCharger() {
+        val st = eval(night, at(2, 23))
+        assertEquals(st, Bedtime.needCharger(st) { true })
+    }
+
+    @Test fun manualOnIgnoresTheCharger() {
+        val until = Bedtime.manualOnUntil(night, at(2, 23), whileCharging = true)
+        assertEquals(ms(at(3, 8)), until)
+        val st = eval(night, at(2, 23), OverrideMode.ON, until!!)
+        assertEquals(st, Bedtime.needCharger(st) { false })
+        assertTrue(st.active)
+    }
+
+    @Test fun manualOnOutsideScheduleInChargingModeEndsAfterTheNextNight() {
+        assertEquals(ms(at(4, 8)), Bedtime.manualOnUntil(night, at(3, 12), whileCharging = true))
+        assertEquals(Bedtime.FOREVER, Bedtime.manualOnUntil(noSchedule, at(3, 12), whileCharging = true))
+    }
+
+    @Test fun daytimeAndPausedNightsDontWait() {
+        assertFalse(Bedtime.needCharger(eval(night, at(3, 12))) { false }.waiting)
+        assertFalse(Bedtime.needCharger(eval(night, at(3, 2), OverrideMode.OFF, ms(at(3, 8)))) { false }.waiting)
+    }
+
+    @Test fun manualOnStaysWhenTimesChangeDuringAChargingNight() {
+        val cfg = night.copy(endMinute = 7 * 60)
+        val r = Bedtime.overrideAfterScheduleChange(cfg, OverrideMode.ON, ms(at(3, 8)), at(2, 23), whileCharging = true)
+        assertEquals(OverrideMode.ON to ms(at(3, 7)), r)
+        val off = Bedtime.overrideAfterScheduleChange(cfg, OverrideMode.OFF, Bedtime.FOREVER, at(2, 23), whileCharging = true)
+        assertEquals(OverrideMode.OFF to Bedtime.FOREVER, off)
+    }
+
+    @Test fun manualOffInChargingModeLastsUntilAChargerTransition() {
+        val st = eval(night, at(2, 23), OverrideMode.OFF, Bedtime.FOREVER)
+        assertFalse(st.active)
+        assertTrue(st.manual)
+        assertNull(st.nextChangeAt)
+        assertEquals(ms(at(3, 21)), st.nextStartAt)
+    }
+
+    @Test fun chargingSessionContinuesPastScheduleEndUntilUnplugged() {
+        val scheduledEnd = ms(at(3, 8))
+        val afterEnd = eval(night, at(3, 9))
+        val stillCharging = Bedtime.continueChargingSession(afterEnd, appliedActive = true,
+            chargingUntil = scheduledEnd, connected = true, now = ms(at(3, 9)))
+        assertTrue(stillCharging.active)
+        assertEquals(Bedtime.FOREVER, stillCharging.endsAt)
+        assertNull(stillCharging.nextChangeAt)
+
+        val unplugged = Bedtime.continueChargingSession(afterEnd, appliedActive = true,
+            chargingUntil = scheduledEnd, connected = false, now = ms(at(3, 9)))
+        assertFalse(unplugged.active)
+    }
+
+    @Test fun chargingSessionDoesNotRestartAfterItEnded() {
+        val afterEnd = eval(night, at(3, 9))
+        val ended = Bedtime.continueChargingSession(afterEnd, appliedActive = false,
+            chargingUntil = ms(at(3, 8)), connected = true, now = ms(at(3, 9)))
+        assertFalse(ended.active)
+    }
+
+    private fun charging(
+        st: Status, appliedActive: Boolean = true, chargingUntil: Long = ms(at(3, 8)),
+        suppressedUntil: Long = 0L, now: ZonedDateTime, connected: Boolean,
+    ) = Bedtime.evaluateCharging(st, appliedActive, chargingUntil, suppressedUntil, ms(now)) { connected }
+
+    @Test fun chargingNightWaitsWhenUnpluggedDuringSchedule() {
+        val st = charging(eval(night, at(2, 23)), now = at(2, 23), connected = false)
+        assertFalse(st.active)
+        assertTrue(st.waiting)
+    }
+
+    @Test fun chargingNightRunsWhenPluggedDuringSchedule() {
+        val st = charging(eval(night, at(2, 23)), now = at(2, 23), connected = true)
+        assertTrue(st.active)
+        assertEquals(ms(at(3, 8)), st.endsAt)
+    }
+
+    @Test fun chargingSessionContinuesPastEndOnlyWhileConnected() {
+        val afterEnd = eval(night, at(3, 9))
+        val on = charging(afterEnd, now = at(3, 9), connected = true)
+        assertTrue(on.active)
+        assertEquals(Bedtime.FOREVER, on.endsAt)
+        assertNull(on.nextChangeAt)
+
+        val off = charging(afterEnd, now = at(3, 9), connected = false)
+        assertFalse(off.active)
+        assertFalse(off.waiting)
+    }
+
+    @Test fun alarmSuppressionWinsOverChargerRestart() {
+        val scheduled = eval(night, at(2, 23))
+        val st = charging(scheduled, suppressedUntil = ms(at(3, 8)), now = at(2, 23), connected = true)
+        assertFalse(st.active)
+        assertFalse(st.waiting)
+    }
+
+    @Test fun alarmSuppressionBlocksRestartUntilScheduleEnd() {
+        val scheduled = eval(night, at(2, 23))
+        val suppressed = Bedtime.suppressForAlarm(scheduled, ms(at(3, 8)), ms(at(3, 6, 50)))
+        assertFalse(suppressed.active)
+        assertFalse(suppressed.waiting)
+        // After the window ends the next night can start normally.
+        assertTrue(Bedtime.suppressForAlarm(eval(night, at(3, 23)), ms(at(3, 8)), ms(at(3, 23))).active)
+    }
+
+    @Test fun manualOnWinsOverAlarmSuppression() {
+        val until = Bedtime.manualOnUntil(night, at(3, 2), whileCharging = true)
+        val manual = eval(night, at(3, 2), OverrideMode.ON, until!!)
+        assertTrue(Bedtime.suppressForAlarm(manual, ms(at(3, 8)), ms(at(3, 2))).active)
+    }
+
+    @Test fun shortUnplugDoesntCount() {
+        assertTrue(Power.inGrace(1_000, 1_000 + Power.GRACE_MS - 1))
+        assertFalse(Power.inGrace(1_000, 1_000 + Power.GRACE_MS))
+        assertFalse(Power.inGrace(0, 5))
+    }
+
+    @Test fun chargerBroadcastSteps() {
+        assertEquals(Power.Step.PLUG, Power.eventStep(knownPlugged = false, plugged = true))
+        assertEquals(Power.Step.NONE, Power.eventStep(knownPlugged = true, plugged = true))
+        assertEquals(Power.Step.WAIT_UNPLUG, Power.eventStep(knownPlugged = true, plugged = false))
+        assertEquals(Power.Step.NONE, Power.eventStep(knownPlugged = false, plugged = false))
+    }
+
+    @Test fun looseCablePlugBackIsNotARealUnplug() {
+        assertTrue(Power.unplugConfirmed(knownPlugged = true, stillPlugged = false))
+        assertFalse(Power.unplugConfirmed(knownPlugged = true, stillPlugged = true))
+        assertFalse(Power.unplugConfirmed(knownPlugged = false, stillPlugged = false))
+    }
+
+    @Test fun interruptedNightIsOneNight() {
+        val first = SessionRecord(100, 200, 3, 2, emptyMap(), missing = listOf("0|c|1"))
+        val r = Returns.continued(
+            first, end = 400,
+            night = setOf("0|a|1", "0|b|1", "0|c|1", "0|d|1"),
+            again = setOf("0|a|1", "0|d|1"),
+            pending = setOf("0|a|1", "0|d|1"),
+        )
+        assertEquals(100L, r.start)
+        assertEquals(400L, r.end)
+        assertEquals(4, r.held)
+        assertEquals(1, r.returned) // only b is back so far
+        assertEquals(listOf("0|c|1"), r.missing)
+    }
 }

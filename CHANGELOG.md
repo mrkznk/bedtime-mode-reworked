@@ -1,5 +1,33 @@
 # Changelog — Bedtime Mode Reworked
 
+## 1.5.4
+- Fixed: media volume could not be changed during bedtime on ColorOS / OxygenOS ("turn off Silence media when Do Not Disturb is on"). Media is no longer muted by bedtime
+- Fewer copies in the morning: no copy for notifications that were already there before bedtime, or for silent ones (weather, news cards)
+- Morning check for notifications that didn't come back now finishes within a minute, even when the phone is asleep (it could take half an hour)
+- More detail in the diagnostic log: late alarms, Do Not Disturb changes, why a notification stayed visible, and how many notifications each app has now
+
+## 1.5.3
+- Fixed: after a manual "Turn on now" / "Turn off for tonight" with "Only while charging" on, switching that option off could keep bedtime stuck on or off. Switching "Only while charging" on or off now clears a manual on/off
+- "Only while charging": "Turn on now" ends at the latest after the next night again, so forgetting it on can't hide notifications for days. A real plug or unplug still clears it earlier
+
+## 1.5.2
+- "Only while charging": bedtime now stays on after the scheduled wake-up time until you unplug the charger, like the original bedtime mode. With "End when an alarm rings" on, an alarm still ends it for the rest of that night
+- "Only while charging": a manual "Turn on now" / "Turn off for tonight" lasts until the next real plug or unplug; then the schedule and charger decide again. A loose cable still doesn't count
+- Fixed: "Messages from" could fail on Android 10 (the app supports Android 10+)
+- Includes the faster morning return from 1.5.1: hidden notifications return and Do Not Disturb lifts as soon as they are back
+
+## 1.5.1
+- "Only while charging": unplugging or plugging in now clears a manual "Turn on now" / "Turn off for tonight", so the schedule and the charger decide again. Replugging brings scheduled bedtime back, and a loose cable still doesn't count.
+- Fixed: bedtime now ends at the scheduled time even while the phone is still charging
+- Much faster morning return: hidden notifications come back and Do Not Disturb turns off as soon as they are all back (about 0.2 s in testing instead of the fixed 4 s), still silently
+
+## 1.5.0
+- New: "Only while charging" (Schedule, off by default). Scheduled bedtime runs while the phone is on the charger: unplug for a quick check and everything is back, plug in and bedtime goes on. A loose cable or a nudge on a wireless charger doesn't count, and turning bedtime on by hand ignores the charger. Idea and first version by thebestnom (#4), thank you!
+- New: "Messages from" (Sound, off by default). Messages from starred contacts, people you choose, or all contacts stay visible during bedtime. SMS and chat apps like WhatsApp; group chats stay hidden. "Sound for these messages" adds one short sound. Requested by Shakmax-26 (#2), thank you!
+- The Fancy look is now the default for new installs. If you already use the app, your look stays as it is
+- Less work in the background: the app no longer refreshes its screen when you can't see it, and its log is trimmed more efficiently
+- New license: free for noncommercial use only (PolyForm Noncommercial)
+
 ## 1.4.2
 - Times follow your phone's 12/24-hour setting everywhere (time pickers, clock, status notice). Before, the picker was always 24-hour, so "9:30" could end up as 9:30 in the morning
 - Changing your bedtime or wake-up time after "Turn off for tonight" keeps the pause instead of turning bedtime back on
