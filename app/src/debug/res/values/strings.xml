@@ -4,4 +4,10 @@
     <string name="tile_label">Bedtime Debug</string>
     <string name="grey_tile_label">Grey Debug</string>
     <string name="grey_rule_name">Grey screen (debug)</string>
+
+    <string name="tile_state_on">On</string>
+    <string name="tile_state_until">Until %1$s</string>
+    <string name="tile_state_waiting">Waiting for charger</string>
+    <string name="tile_state_from">From %1$s</string>
+    <string name="tile_state_off">Off</string>
 </resources>
