@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Spanje</string>
+    <string name="launcher_name">Spanje</string>
+    <string name="tile_label">Spanje</string>
+    <string name="grey_tile_label">Siv zaslon</string>
+    <string name="grey_rule_name">Siv zaslon (Spanje)</string>
+
+    <string name="tile_state_on">Vklopljeno</string>
+    <string name="tile_state_until">Do %1$s</string>
+    <string name="tile_state_waiting">Čakam na polnilnik</string>
+    <string name="tile_state_from">Od %1$s</string>
+    <string name="tile_state_off">Izklopljeno</string>
+</resources>
